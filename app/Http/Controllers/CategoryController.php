@@ -1,24 +1,32 @@
 <?php
-
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-public function create()
+public function edit($id)
 {
-    return view('categories.create');
+    $category = Category::findOrFail($id);
+    return view('categories.edit', compact('category'));
 }
 
-public function store(Request $request)
+public function update(Request $request, $id)
 {
     $request->validate([
         'name' => 'required'
     ]);
 
-    Category::create([
+    $category = Category::findOrFail($id);
+    $category->update([
         'name' => $request->name,
-        'slug' => \Str::slug($request->name)
+        'slug' => Str::slug($request->name)
     ]);
 
-    return redirect('/categories')->with('success', 'Thêm danh mục thành công');
+    return redirect('/categories')->with('success', 'Cập nhật thành công');
+}
+
+public function destroy($id)
+{
+    Category::findOrFail($id)->delete();
+    return redirect('/categories')->with('success', 'Xóa thành công');
 }
 
